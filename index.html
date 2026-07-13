@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Survei Aktualisasi Butir-Butir Sila Pancasila</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js">
+    </script>
+    <style>
+        /* semua style sama seperti sebelumnya */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f0eb 0%, #e8ddd5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 820px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+            padding: 28px 32px 32px;
+            position: relative;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid #e53935;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .app-header .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .app-header .logo-icon {
+            background: #e53935;
+            color: #fff;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .app-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+            letter-spacing: 0.5px;
+        }
+        .app-header h1 span {
+            color: #e53935;
+        }
+
+        .progress-indicator {
+            font-size: 14px;
+            background: #f0ebe6;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: #4a4a4a;
+            font-weight: 600;
+        }
+        .progress-indicator strong {
+            color: #e53935;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+        .page-subtitle {
+            font-size: 15px;
+            color: #5a5a6e;
+            margin-bottom: 20px;
+            border-left: 4px solid #e53935;
+            padding-left: 14px;
+            background: #faf8f6;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.5;
+        }
+        .page-subtitle.small {
+            font-size: 13px;
+            color: #777;
+            background: transparent;
+            border-left: none;
+            padding-left: 0;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .form-group label .required {
+            color: #e53935;
+            margin-left: 2px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: border 0.25s;
+            background: #fcfaf8;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: #e53935;
+            background: #fff;
+        }
+
+        .item-container {
+            margin-bottom: 18px;
+            background: #fcfaf8;
+            border-radius: 14px;
+            padding: 16px 18px 14px;
+            border: 1px solid #eee;
+            transition: border 0.2s;
+        }
+        .item-container:hover {
+            border-color: #d0c8c0;
+        }
+
+        .item-text {
+            font-size: 14.5px;
+            line-height: 1.6;
+            color: #1e1e2a;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 6px;
+        }
+        .item-text .num {
+            font-weight: 700;
+            color: #e53935;
+            min-width: 24px;
+        }
+
+        .item-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .item-slider-row input[type="range"] {
+            flex: 1;
+            min-width: 140px;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: background 0.2s;
+        }
+        .item-slider-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e53935;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 8px rgba(229, 57, 53, 0.35);
+            transition: 0.15s;
+        }
+        .item-slider-row input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        .item-slider-row input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e53935;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .slider-value {
+            font-weight: 700;
+            font-size: 18px;
+            min-width: 36px;
+            text-align: center;
+            color: #1a1a2e;
+            background: #eee;
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+        .slider-label {
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+        }
+        .slider-label.min {
+            color: #b71c1c;
+        }
+        .slider-label.max {
+            color: #1b5e20;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 2px solid #f0ebe6;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: #e53935;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(229, 57, 53, 0.35);
+        }
+        .btn-primary:hover {
+            background: #c62828;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(229, 57, 53, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #e8e0d8;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #d5ccc4;
+        }
+
+        .btn-success {
+            background: #2e7d32;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(46, 125, 50, 0.35);
+        }
+        .btn-success:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+
+        .btn-gold {
+            background: #f9a825;
+            color: #1a1a2e;
+            box-shadow: 0 4px 14px rgba(249, 168, 37, 0.4);
+        }
+        .btn-gold:hover {
+            background: #f57f17;
+            transform: translateY(-2px);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 18px 0 22px;
+        }
+        .result-card {
+            background: #fcfaf8;
+            border-radius: 16px;
+            padding: 18px 16px;
+            border: 1px solid #eee;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .result-card:hover {
+            border-color: #d0c8c0;
+            transform: translateY(-2px);
+        }
+        .result-card .sila-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 4px;
+        }
+        .result-card .sila-score {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+        .result-card .sila-score span {
+            font-size: 18px;
+            font-weight: 400;
+            color: #888;
+        }
+        .result-card .sila-bar {
+            width: 100%;
+            height: 6px;
+            background: #e8e0d8;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .result-card .sila-bar .fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #e53935, #f9a825);
+            transition: width 0.6s ease;
+        }
+
+        .result-summary {
+            background: #faf8f6;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin: 10px 0 16px;
+            border-left: 6px solid #e53935;
+        }
+        .result-summary p {
+            font-size: 15px;
+            color: #1a1a2e;
+        }
+        .result-summary strong {
+            color: #e53935;
+        }
+
+        .student-info-box {
+            background: #f0ebe6;
+            border-radius: 14px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 28px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #333;
+        }
+        .student-info-box span {
+            font-weight: 600;
+        }
+        .student-info-box .label {
+            color: #777;
+            font-weight: 400;
+        }
+
+        .pdf-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 640px) {
+            .app-container {
+                padding: 18px 16px 22px;
+            }
+            .app-header h1 {
+                font-size: 17px;
+            }
+            .app-header .logo-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+            }
+            .progress-indicator {
+                font-size: 12px;
+                padding: 4px 14px;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-buttons {
+                flex-direction: column;
+            }
+            .nav-buttons .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .item-slider-row {
+                flex-wrap: wrap;
+            }
+            .item-slider-row input[type="range"] {
+                min-width: 100px;
+            }
+            .page-title {
+                font-size: 17px;
+            }
+            .result-card .sila-score {
+                font-size: 26px;
+            }
+            .student-info-box {
+                flex-direction: column;
+                gap: 6px;
+            }
+            .pdf-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .app-container {
+                padding: 12px 10px 16px;
+            }
+            .item-container {
+                padding: 12px 12px 10px;
+            }
+            .item-text {
+                font-size: 13px;
+            }
+            .slider-value {
+                font-size: 15px;
+                min-width: 30px;
+            }
+        }
+
+        .page-scroll {
+            max-height: 68vh;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .page-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .page-scroll::-webkit-scrollbar-track {
+            background: #f0ebe6;
+            border-radius: 10px;
+        }
+        .page-scroll::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        .alert-warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: #795548;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 20px;
+            border-top: 1px solid #f0ebe6;
+            padding-top: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="app">
+        <!-- HEADER -->
+        <div class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">P</div>
+                <h1>Survei Aktualisasi <span>Butir-Butir Sila Pancasila</span></h1>
+            </div>
+            <div class="progress-indicator">
+                Halaman <strong id="pageNum">1</strong> / <span id="totalPages">7</span>
+            </div>
+        </div>
+
+        <!-- ============ PAGE 0 : IDENTITAS ============ -->
+        <div class="page active" id="page-0">
+            <div class="page-title">📋 Identitas Siswa</div>
+            <div class="page-subtitle">
+                Isi data diri dengan lengkap sebelum mengisi kuesioner aktualisasi Pancasila.
+            </div>
+
+            <div class="form-group">
+                <label>Nama Lengkap <span class="required">*</span></label>
+                <input type="text" id="inputNama" placeholder="Masukkan nama lengkap Anda" />
+            </div>
+            <div class="form-group">
+                <label>Kelas <span class="required">*</span></label>
+                <input type="text" id="inputKelas" placeholder="Contoh: XI IPS 1" />
+            </div>
+            <div class="form-group">
+                <label>Nomor Presensi <span class="required">*</span></label>
+                <input type="text" id="inputPresensi" placeholder="Contoh: 12" />
+            </div>
+
+            <div class="alert-warning" id="alertIdentitas" style="display:none;">
+                ⚠️ Harap isi semua data identitas terlebih dahulu!
+            </div>
+
+            <div class="nav-buttons">
+                <div></div>
+                <button class="btn btn-primary" id="btnStart">Mulai Isi →</button>
+            </div>
+            <div class="footer-note">Survei Aktualisasi Butir-Butir Sila Pancasila · Penilaian Diri</div>
+        </div>
+
+        <!-- ============ PAGE 1-5 : SILA ============ -->
+        <div id="silaPages"></div>
+
+        <!-- ============ PAGE 6 : HASIL ============ -->
+        <div class="page" id="page-6">
+            <div class="page-title">📊 Hasil Aktualisasi Pancasila</div>
+            <div class="page-subtitle">
+                Rata-rata skor aktualisasi setiap sila berdasarkan penilaian diri.
+            </div>
+
+            <div id="studentInfoDisplay" class="student-info-box"></div>
+
+            <div id="resultGrid" class="result-grid"></div>
+
+            <div id="resultSummary" class="result-summary"></div>
+
+            <div class="pdf-actions">
+                <button class="btn btn-gold" id="btnDownloadPDF">📄 Download PDF</button>
+                <button class="btn btn-secondary" id="btnReset">🔄 Kembali ke Awal</button>
+            </div>
+
+            <div class="footer-note">Terima kasih telah mengisi survei aktualisasi Pancasila.</div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===================================================================
+        // DATA SILA (tetap sama)
+        // ===================================================================
+        const silaData = [{
+            id: 1,
+            title: 'Ketuhanan Yang Maha Esa',
+            items: [
+                'Bangsa Indonesia menyatakan kepercayaannya dan ketaqwaannya terhadap Tuhan Yang Maha Esa.',
+                'Manusia Indonesia percaya dan taqwa terhadap Tuhan Yang Maha Esa, sesuai dengan agama dan kepercayaannya masing-masing menurut dasar kemanusiaan yang adil dan beradab.',
+                'Mengembangkan sikap hormat menghormati dan bekerjasama antara pemeluk agama dengan penganut kepercayaan yang berbeda-beda terhadap Tuhan Yang Maha Esa.',
+                'Membina kerukunan hidup di antara sesama umat beragama dan kepercayaan terhadap Tuhan Yang Maha Esa.',
+                'Agama dan kepercayaan terhadap Tuhan Yang Maha Esa adalah masalah yang menyangkut hubungan pribadi manusia dengan Tuhan Yang Maha Esa.',
+                'Mengembangkan sikap saling menghormati kebebasan menjalankan ibadah sesuai dengan agama dan kepercayaannya masing-masing.',
+                'Tidak memaksakan suatu agama dan kepercayaan terhadap Tuhan Yang Maha Esa kepada orang lain.'
+            ]
+        }, {
+            id: 2,
+            title: 'Kemanusiaan Yang Adil dan Beradab',
+            items: [
+                'Mengakui dan memperlakukan manusia sesuai dengan harkat dan martabatnya sebagai makhluk Tuhan Yang Maha Esa.',
+                'Mengakui persamaan derajad, persamaan hak dan kewajiban asasi setiap manusia, tanpa membeda-bedakan suku, keturrunan, agama, kepercayaan, jenis kelamin, kedudukan sosial, warna kulit dan sebagainya.',
+                'Mengembangkan sikap saling mencintai sesama manusia.',
+                'Mengembangkan sikap saling tenggang rasa dan tepa selira.',
+                'Mengembangkan sikap tidak semena-mena terhadap orang lain.',
+                'Menjunjung tinggi nilai-nilai kemanusiaan.',
+                'Gemar melakukan kegiatan kemanusiaan.',
+                'Berani membela kebenaran dan keadilan.',
+                'Bangsa Indonesia merasa dirinya sebagai bagian dari seluruh umat manusia.',
+                'Mengembangkan sikap hormat menghormati dan bekerjasama dengan bangsa lain.'
+            ]
+        }, {
+            id: 3,
+            title: 'Persatuan Indonesia',
+            items: [
+                'Mampu menempatkan persatuan, kesatuan, serta kepentingan dan keselamatan bangsa dan negara sebagai kepentingan bersama di atas kepentingan pribadi dan golongan.',
+                'Sanggup dan rela berkorban untuk kepentingan negara dan bangsa apabila diperlukan.',
+                'Mengembangkan rasa cinta kepada tanah air dan bangsa.',
+                'Mengembangkan rasa kebanggaan berkebangsaan dan bertanah air Indonesia.',
+                'Memelihara ketertiban dunia yang berdasarkan kemerdekaan, perdamaian abadi dan keadilan sosial.',
+                'Mengembangkan persatuan Indonesia atas dasar Bhinneka Tunggal Ika.',
+                'Memajukan pergaulan demi persatuan dan kesatuan bangsa.'
+            ]
+        }, {
+            id: 4,
+            title: 'Kerakyatan yang Dipimpin oleh Hikmah Kebijaksanaan dalam Permusyawaratan/Perwakilan',
+            items: [
+                'Sebagai warga negara dan warga masyarakat, setiap manusia Indonesia mempunyai kedudukan, hak dan kewajiban yang sama.',
+                'Tidak boleh memaksakan kehendak kepada orang lain.',
+                'Mengutamakan musyawarah dalam mengambil keputusan untuk kepentingan bersama.',
+                'Musyawarah untuk mencapai mufakat diliputi oleh semangat kekeluargaan.',
+                'Menghormati dan menjunjung tinggi setiap keputusan yang dicapai sebagai hasil musyawarah.',
+                'Dengan i\'tikad baik dan rasa tanggung jawab menerima dan melaksanakan hasil keputusan musyawarah.',
+                'Di dalam musyawarah diutamakan kepentingan bersama di atas kepentingan pribadi dan golongan.',
+                'Musyawarah dilakukan dengan akal sehat dan sesuai dengan hati nurani yang luhur.',
+                'Keputusan yang diambil harus dapat dipertanggungjawabkan secara moral kepada Tuhan Yang Maha Esa, menjunjung tinggi harkat dan martabat manusia, nilai-nilai Kebenaran dan keadilan mengutamakan persatuan dan kesatuan demi kepentingan bersama.',
+                'Memberikan kepercayaan kepada wakil-wakil yang dipercayai untuk melaksanakan pemusyawaratan.'
+            ]
+        }, {
+            id: 5,
+            title: 'Keadilan Sosial Bagi Seluruh Rakyat Indonesia',
+            items: [
+                'Mengembangkan perbuatan yang luhur, yang mencerminkan sikap dan suasana kekeluargaan dan kegotongroyongan.',
+                'Mengembangkan sikap adil terhadap sesama.',
+                'Menjaga keseimbangan antara hak dan kewajiban.',
+                'Menghormati hak orang lain.',
+                'Suka memberi pertolongan kepada orang lain agar dapat berdiri sendiri.',
+                'Tidak menggunakan hak milik untuk usaha-usaha yang bersifat pemerasan terhadap orang lain.',
+                'Tidak menggunakan hak milik untuk hal-hal yang bersifat pemborosan dan gaya hidup mewah.',
+                'Tidak menggunakan hak milik untuk bertentangan dengan atau merugikan kepentingan umum.',
+                'Suka bekerja keras.',
+                'Suka menghargai hasil karya orang lain yang bermanfaat bagi kemajuan dan kesejahteraan bersama.',
+                'Suka melakukan kegiatan dalam rangka mewujudkan kemajuan yang merata dan berkeadilan sosial.'
+            ]
+        }];
+
+        // ===================================================================
+        // STATE
+        // ===================================================================
+        const state = {
+            currentPage: 0,
+            student: { name: '', kelas: '', presensi: '' },
+            scores: silaData.map(sila => sila.items.map(() => 1)),
+            totalSila: silaData.length,
+        };
+
+        // ===================================================================
+        // DOM REFS
+        // ===================================================================
+        const $ = id => document.getElementById(id);
+        const pageNum = $('pageNum');
+        const totalPages = $('totalPages');
+        const silaPages = $('silaPages');
+
+        // ===================================================================
+        // RENDER SILA PAGES
+        // ===================================================================
+        function renderSilaPages() {
+            let html = '';
+            silaData.forEach((sila, si) => {
+                const pageId = `page-${si + 1}`;
+                const isActive = state.currentPage === si + 1 ? 'active' : '';
+                html += `<div class="page ${isActive}" id="${pageId}">`;
+                html += `<div class="page-title">Sila ke-${sila.id}: ${sila.title}</div>`;
+                html += `<div class="page-subtitle">Berikan penilaian diri Anda untuk setiap butir di bawah ini.<br>1 = Tidak pernah mengamalkan &nbsp;·&nbsp; 10 = Selalu mengamalkan</div>`;
+                html += `<div class="page-scroll" id="scroll-${pageId}">`;
+
+                sila.items.forEach((item, ii) => {
+                    const val = state.scores[si][ii] || 1;
+                    html += `
+                        <div class="item-container" data-sila="${si}" data-item="${ii}">
+                            <div class="item-text">
+                                <span class="num">${ii+1}.</span>
+                                <span>${item}</span>
+                            </div>
+                            <div class="item-slider-row">
+                                <span class="slider-label min">1</span>
+                                <input type="range" min="1" max="10" value="${val}" 
+                                       class="sila-slider" 
+                                       data-sila="${si}" data-item="${ii}" />
+                                <span class="slider-value" id="sv-${si}-${ii}">${val}</span>
+                                <span class="slider-label max">10</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+                html += `<div class="nav-buttons">`;
+                if (si === 0) {
+                    html += `<button class="btn btn-secondary" id="btnBackToIdentitas">← Kembali</button>`;
+                } else {
+                    html += `<button class="btn btn-secondary" data-prev="${si+1}">← Kembali</button>`;
+                }
+                if (si === silaData.length - 1) {
+                    html += `<button class="btn btn-primary" id="btnToResult">Lihat Hasil →</button>`;
+                } else {
+                    html += `<button class="btn btn-primary" data-next="${si+1}">Selanjutnya →</button>`;
+                }
+                html += `</div>`;
+                html += `<div class="footer-note">Sila ke-${sila.id} · ${sila.items.length} butir penilaian</div>`;
+                html += `</div>`;
+            });
+            silaPages.innerHTML = html;
+
+            document.querySelectorAll('.sila-slider').forEach(slider => {
+                slider.addEventListener('input', function() {
+                    const si = parseInt(this.dataset.sila);
+                    const ii = parseInt(this.dataset.item);
+                    const val = parseInt(this.value);
+                    state.scores[si][ii] = val;
+                    const display = document.getElementById(`sv-${si}-${ii}`);
+                    if (display) display.textContent = val;
+                });
+            });
+        }
+
+        // ===================================================================
+        // NAVIGASI
+        // ===================================================================
+        function goToPage(pageIndex) {
+            state.currentPage = pageIndex;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+            let target;
+            if (pageIndex === 0) target = document.getElementById('page-0');
+            else if (pageIndex === 6) {
+                target = document.getElementById('page-6');
+                renderResult();
+            } else {
+                target = document.getElementById(`page-${pageIndex}`);
+            }
+            if (target) target.classList.add('active');
+
+            pageNum.textContent = pageIndex + 1;
+            totalPages.textContent = '7';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===================================================================
+        // RENDER HASIL
+        // ===================================================================
+        function renderResult() {
+            const student = state.student;
+            document.getElementById('studentInfoDisplay').innerHTML = `
+                <span><span class="label">Nama:</span> ${student.name || '-'}</span>
+                <span><span class="label">Kelas:</span> ${student.kelas || '-'}</span>
+                <span><span class="label">Presensi:</span> ${student.presensi || '-'}</span>
+            `;
+
+            const grid = document.getElementById('resultGrid');
+            let gridHtml = '';
+            const averages = [];
+
+            silaData.forEach((sila, si) => {
+                const vals = state.scores[si] || [];
+                const sum = vals.reduce((a, b) => a + b, 0);
+                const avg = vals.length ? (sum / vals.length) : 0;
+                const rounded = Math.round(avg * 10) / 10;
+                averages.push(rounded);
+
+                const pct = Math.min(100, (avg / 10) * 100);
+                const color = pct >= 80 ? '#2e7d32' : pct >= 60 ? '#f9a825' : '#e53935';
+
+                gridHtml += `
+                    <div class="result-card">
+                        <div class="sila-name">Sila ${sila.id} · ${sila.title}</div>
+                        <div class="sila-score">${rounded} <span>/ 10</span></div>
+                        <div class="sila-bar"><div class="fill" style="width:${pct}%;background:${color};"></div></div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = gridHtml;
+
+            const overall = averages.reduce((a, b) => a + b, 0) / averages.length;
+            const overallRounded = Math.round(overall * 10) / 10;
+            const summary = document.getElementById('resultSummary');
+            const maxSila = Math.max(...averages);
+            const maxIndex = averages.indexOf(maxSila);
+            const minSila = Math.min(...averages);
+            const minIndex = averages.indexOf(minSila);
+
+            let kategori = 'Perlu Ditingkatkan';
+            let emoji = '📘';
+            if (overall >= 8) { kategori = 'Sangat Baik';
+                emoji = '🌟'; } else if (overall >= 6.5) { kategori = 'Baik';
+                emoji = '👍'; } else if (overall >= 5) { kategori = 'Cukup';
+                emoji = '📗'; } else { kategori = 'Perlu Ditingkatkan';
+                emoji = '📘'; }
+
+            summary.innerHTML = `
+                <p>${emoji} <strong>Rata-rata Keseluruhan:</strong> ${overallRounded} / 10 &nbsp;·&nbsp; 
+                <strong>Kategori:</strong> ${kategori}</p>
+                <p style="margin-top:6px;font-size:14px;color:#555;">
+                    Sila tertinggi: <strong>Sila ${silaData[maxIndex].id}</strong> (${maxSila.toFixed(1)}) &nbsp;·&nbsp; 
+                    Sila terendah: <strong>Sila ${silaData[minIndex].id}</strong> (${minSila.toFixed(1)})
+                </p>
+            `;
+        }
+
+        // ===================================================================
+        // DOWNLOAD PDF
+        // ===================================================================
+        function downloadPDF() {
+            const { name, kelas, presensi } = state.student;
+            const doc = new window.jspdf.jsPDF('p', 'mm', 'a4');
+            const pageW = 210;
+            const margin = 18;
+
+            doc.setFillColor(229, 57, 53);
+            doc.rect(0, 0, pageW, 28, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Survei Aktualisasi Butir-Butir Sila Pancasila', pageW / 2, 18, { align: 'center' });
+
+            doc.setTextColor(40, 40, 40);
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'normal');
+
+            let y = 38;
+            doc.text(`Nama        : ${name || '-'}`, margin, y);
+            y += 7;
+            doc.text(`Kelas       : ${kelas || '-'}`, margin, y);
+            y += 7;
+            doc.text(`Presensi    : ${presensi || '-'}`, margin, y);
+            y += 10;
+
+            const tableData = [];
+            silaData.forEach((sila, si) => {
+                const vals = state.scores[si] || [];
+                const sum = vals.reduce((a, b) => a + b, 0);
+                const avg = vals.length ? (sum / vals.length) : 0;
+                const rounded = Math.round(avg * 10) / 10;
+                tableData.push([
+                    `Sila ${sila.id}`,
+                    sila.title.length > 40 ? sila.title.substring(0, 38) + '…' : sila.title,
+                    `${rounded} / 10`
+                ]);
+            });
+
+            doc.autoTable({
+                startY: y,
+                head: [['Sila', 'Nama Sila', 'Rata-rata']],
+                body: tableData,
+                theme: 'striped',
+                headStyles: { fillColor: [200, 40, 40], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 28 },
+                    1: { cellWidth: 110 },
+                    2: { cellWidth: 30, halign: 'center' }
+                },
+                margin: { left: margin, right: margin },
+                styles: { fontSize: 10, cellPadding: 4 },
+            });
+
+            const allVals = state.scores.flat();
+            const totalSum = allVals.reduce((a, b) => a + b, 0);
+            const overall = allVals.length ? (totalSum / allVals.length) : 0;
+            const overallRounded = Math.round(overall * 10) / 10;
+
+            let kategori = 'Perlu Ditingkatkan';
+            if (overall >= 8) kategori = 'Sangat Baik';
+            else if (overall >= 6.5) kategori = 'Baik';
+            else if (overall >= 5) kategori = 'Cukup';
+
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Rata-rata Keseluruhan: ${overallRounded} / 10  (${kategori})`, margin, finalY);
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'italic');
+            doc.setTextColor(100, 100, 100);
+            doc.text('Dihasilkan dari Survei Aktualisasi Butir-Butir Sila Pancasila', margin, finalY + 8);
+            doc.text(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }), margin,
+                finalY + 14);
+
+            doc.save('Laporan_Survei_Aktualisasi_Pancasila.pdf');
+        }
+
+        // ===================================================================
+        // EVENT BINDING
+        // ===================================================================
+        document.addEventListener('click', function(e) {
+            const target = e.target.closest('button');
+            if (!target) return;
+
+            if (target.id === 'btnStart') {
+                const nama = document.getElementById('inputNama').value.trim();
+                const kelas = document.getElementById('inputKelas').value.trim();
+                const presensi = document.getElementById('inputPresensi').value.trim();
+                const alertEl = document.getElementById('alertIdentitas');
+
+                if (!nama || !kelas || !presensi) {
+                    alertEl.style.display = 'block';
+                    return;
+                }
+                alertEl.style.display = 'none';
+                state.student = { name: nama, kelas, presensi };
+                goToPage(1);
+                return;
+            }
+
+            if (target.id === 'btnBackToIdentitas') {
+                goToPage(0);
+                return;
+            }
+
+            const prev = target.dataset.prev;
+            if (prev) {
+                const p = parseInt(prev);
+                if (p > 1) goToPage(p - 1);
+                return;
+            }
+            const next = target.dataset.next;
+            if (next) {
+                const n = parseInt(next);
+                if (n < 6) goToPage(n + 1);
+                return;
+            }
+
+            if (target.id === 'btnToResult') {
+                goToPage(6);
+                return;
+            }
+
+            if (target.id === 'btnDownloadPDF') {
+                downloadPDF();
+                return;
+            }
+
+            if (target.id === 'btnReset') {
+                if (confirm('Yakin ingin kembali ke awal? Data yang telah diisi akan hilang.')) {
+                    state.scores = silaData.map(sila => sila.items.map(() => 1));
+                    document.getElementById('inputNama').value = '';
+                    document.getElementById('inputKelas').value = '';
+                    document.getElementById('inputPresensi').value = '';
+                    document.getElementById('alertIdentitas').style.display = 'none';
+                    state.student = { name: '', kelas: '', presensi: '' };
+                    renderSilaPages();
+                    goToPage(0);
+                }
+                return;
+            }
+        });
+
+        // ===================================================================
+        // INIT
+        // ===================================================================
+        totalPages.textContent = '7';
+        renderSilaPages();
+        goToPage(0);
+
+        // Keyboard shortcuts
+        document.getElementById('inputPresensi').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('btnStart').click();
+        });
+        document.getElementById('inputKelas').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('inputPresensi').focus();
+        });
+        document.getElementById('inputNama').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('inputKelas').focus();
+        });
+
+        console.log('✅ Survei Aktualisasi Butir-Butir Sila Pancasila siap digunakan!');
+        console.log(`📌 Total butir penilaian: ${state.scores.flat().length}`);
+    </script>
+
+</body>
+</html>
